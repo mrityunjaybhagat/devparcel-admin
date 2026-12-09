@@ -10,6 +10,8 @@ import {
   updateData,
 } from "../../api/apiAxios";
 import InvoiceView from "../../pages/Invoices/InvoiceView";
+import PurchaseView from "../../pages/Purchases/PurchaseView";
+import CashVoucherView from "../../pages/CashVouchers/CashVoucherView";
 
 export default function CrudDrawer({
   id,
@@ -17,6 +19,14 @@ export default function CrudDrawer({
   action,
   onSuccess,
 }) {
+
+const viewMap = {
+  invoices: InvoiceView,
+  purchases: PurchaseView,
+  cashvouchers: CashVoucherView,
+};
+
+  const ViewComponent = viewMap[module];
   const [open, setOpen] = useState(false);
   const [formData, setFormData] = useState({ name: "" });
 
@@ -40,7 +50,6 @@ export default function CrudDrawer({
     const fetchRecord = async () => {
       try {
         const response = await getData(`${module}/${id}`);
-
         setFormData(response.data ?? response);
       } catch (error) {
         console.error("Failed to fetch record:", error);
@@ -147,26 +156,25 @@ export default function CrudDrawer({
         open={open}
         onClose={() => setOpen(false)}
         title={title}
-        width={module === "invoices" ? 900 : 440}
+        width={["invoices", "purchases"].includes(module) ? 900 : 440}
       >
-{action === "view" ? (
-  < InvoiceView
+{action === "view" && ViewComponent ? (
+  <ViewComponent
     id={id}
     onClose={() => setOpen(false)}
   />
-) : (
-  <FormComponent
-          module={module}
-          id={id}
-          action={action}
-          formData={formData}
-          setFormData={setFormData}
-          onSubmit={handleSubmit}
-          onClose={() => setOpen(false)}
-        />
-)}
-        
-      </FormDrawer>
+)  : (
+<FormComponent
+    module={module}
+    id={id}
+    action={action}
+    formData={formData}
+    setFormData={setFormData}
+    onSubmit={handleSubmit}
+    onClose={() => setOpen(false)}
+  />
+)}      
+</FormDrawer>
     </>
   );
 }

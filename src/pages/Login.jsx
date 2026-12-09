@@ -110,7 +110,7 @@ export default function Login({ onLogin }) {
           userId: user.id,
           name: user.name,
           email: user.email,
-          mobile: user.mobile ?? "",
+          phone: user.phone ?? "",
           userTypeId: user.user_type_id,
           userType: user.user_type?.name ?? "",
         };

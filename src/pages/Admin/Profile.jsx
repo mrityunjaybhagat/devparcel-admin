@@ -284,7 +284,6 @@ export default function Profile() {
 
               <div>
                 <span>Phone</span>
-
                 <strong>
                   {user?.phone || "Not added"}
                 </strong>

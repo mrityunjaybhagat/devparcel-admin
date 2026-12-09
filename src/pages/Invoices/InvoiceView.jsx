@@ -6,7 +6,8 @@ import InvoiceForm from "./InvoiceForm.jsx";
 // import { fetchInvoice } from "../../../api/invoices.js";
 import { getData } from "../../api/apiAxios.js";
 
-//import { downloadInvoicePdf } from "../../utils/GenerateInvoicePdf.js";
+import { downloadInvoicePdf ,uploadInvoicePdf } from "../../utils/GenerateInvoicePdf.js";
+
 
 function statusClass(status) {
   const s = (status || "").toLowerCase();
@@ -15,8 +16,11 @@ function statusClass(status) {
   return "draft";
 }
 
-export default function InvoiceView({id}) {
+//export default function InvoiceView({id}) {
   //const { id } = useParams();
+export default function InvoiceView({ id: propId }) {
+  const { id: routeId } = useParams();
+  const id = propId || routeId;
   const navigate = useNavigate();
   const [invoice, setInvoice] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -70,10 +74,20 @@ export default function InvoiceView({id}) {
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
           <span className={`status-pill ${statusClass(invoice.status)}`}><span className="status-dot" />{invoice.status}</span>
-          {/* <button className="btn btn-secondary btn-sm" onClick={() => downloadInvoicePdf(invoice)} title="Download PDF">
+          <button className="btn btn-secondary btn-sm" onClick={() => downloadInvoicePdf(invoice)} title="Download PDF">
             <Download size={13} /> Download
-          </button> */}
-          <a className="btn btn-secondary btn-sm" href={whatsappUrl} target="_blank" rel="noreferrer" title="Share summary via WhatsApp (text only — see note below)">
+          </button>
+          <button
+  className="btn btn-secondary btn-sm"
+  onClick={async () => {
+    const url = await uploadInvoicePdf(invoice);
+    console.log("PDF URL:", url);
+    alert(url);
+  }}
+>
+  Test PDF Upload
+</button>
+          <a className="btn btn-secondary btn-sm" href={whatsappUrl} target="_blank" rel="noreferrer" title="Share summary via WhatsApp)">
             <MessageCircle size={13} /> WhatsApp
           </a>
           <a className="btn btn-secondary btn-sm" href={mailtoUrl} title="Share summary via Email (text only — see note below)">
@@ -83,9 +97,9 @@ export default function InvoiceView({id}) {
         </div>
       </div>
 
-      <p className="page-sub" style={{ marginTop: -10, marginBottom: 20 }}>
+      {/* <p className="page-sub" style={{ marginTop: -10, marginBottom: 20 }}>
         WhatsApp/Email share a text summary of this invoice — attaching the PDF automatically isn't possible from the browser without a backend to host it. Download it and attach manually for now.
-      </p>
+      </p> */}
 
       <div className="box" style={{ marginBottom: 20 }}>
         <div className="box-header">Customer</div>

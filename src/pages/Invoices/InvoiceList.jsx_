@@ -2,10 +2,25 @@ import PaginatedTable from "../../components/crud/PaginatedList";
 
 export default function InvoiceList() {
   const columns = [
+    // {
+    //   key: "invoice_number",
+    //   label: "Invoice #",
+    // },
     {
-      key: "invoice_number",
-      label: "Invoice #",
-    },
+  key: "invoice_number",
+  label: "Invoice #",
+  render: (item) =>
+    item.invoice ? (
+      <a
+        href={`/invoices/${item.invoice.id}`}
+        className="customers"
+      >
+        {item.invoice.invoice_number}
+      </a>
+    ) : (
+      "—"
+    ),
+},
     {
       key: "date",
       label: "Date",

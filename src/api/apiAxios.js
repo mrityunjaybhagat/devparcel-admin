@@ -54,3 +54,24 @@ export const deleteData = async (endpoint) => {
   const res = await api.delete(endpoint);
   return res.data;
 };
+
+// EXPORT
+export const exportData = async (endpoint) => {
+  const res = await api.get(endpoint, {
+    responseType: "blob",
+  });
+
+  return res.data;
+};
+// DYNAMIC EXPORT
+export const dynamicExport = async (module, fields, format = "xlsx") => {
+  const res = await api.get(`dynamic-export/${module}`, {
+    params: {
+      fields,
+      format,
+    },
+    responseType: "blob",
+  });
+
+  return res.data;
+};

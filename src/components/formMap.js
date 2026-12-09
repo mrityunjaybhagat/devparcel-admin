@@ -8,9 +8,14 @@ import ExpenseForm from "../pages/Expenses/ExpenseForm";
 import CashVoucherForm from "../pages/CashVouchers/CashVoucherForm";
 import PurchaseForm from "../pages/Purchases/PurchaseForm";
 import StockAdjustmentForm from "../pages/Stock/StockAdjustmentForm";
-import PaymentForm from "../pages/Payments/PaymentForm"; // Temporary import for PaymentsForm, replace with actual path when available
-
-
+import PaymentForm from "../pages/Payments/PaymentForm";
+import SupplierPaymentForm from "../pages/Payments/SupplierPaymentForm";
+import ShipmentForm from "../pages/Shipping/ShippingForm";
+import BookingFrom from "../pages/Booking/BookingForm";
+import ConsignerForm from "../pages/Consigners/ConsignerForm";
+import ConsigneeForm from "../pages/Consignees/ConsigneeForm";
+import IncomingForm from "../pages/Incoming/IncomingForm";
+import BranchForm from "../pages/Branchs/BranchForm";
 // import PaymentsForm from "./PaymentsForm";
 
 const formMap = {
@@ -23,8 +28,14 @@ const formMap = {
   "cash-vouchers": CashVoucherForm,
   purchases: PurchaseForm,
   "stock-adjustments": StockAdjustmentForm,
-  payments: PaymentForm, // Temporary mapping for payments, replace with PaymentForm when available
-
+  payments: PaymentForm,
+  "supplier-payments": SupplierPaymentForm,
+  shipments:ShipmentForm,
+  bookings:BookingFrom,
+  incomings: IncomingForm,
+  consigners: ConsignerForm,
+  consignees: ConsigneeForm,
+  branches: BranchForm,
   // payments: PaymentsForm,
 };
 

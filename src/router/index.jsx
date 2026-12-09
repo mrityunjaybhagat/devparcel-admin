@@ -42,11 +42,23 @@ import Settings from "../pages/Admin/Settings.jsx";
 import EditProfileForm from "../pages/Admin/Editprofileform.jsx";
 import Profile from "../pages/Admin/Profile.jsx";
 import ImportData from "../pages/Admin/ImportData.jsx";
+import PurchaseView from "../pages/Purchases/PurchaseView.jsx";
+import ShippingList from "../pages/Shipping/ShippingList.jsx";
+import ProfilePage from "../pages/Profile/Profilepage.jsx";
 //import LedgersList from "../pages/Ledgers/LedgersList.jsx";
+import ConsignmentForm from "../pages/Booking/ConsignmentForm.jsx";
+import BookingForm from "../pages/Booking/BookingForm.jsx";
+import BookingList from "../pages/Booking/BookingList.jsx";
+
+import ConsignersList from "../pages/Consigners/ConsignerList.jsx";
+import ConsigneesList from "../pages/Consignees/ConsigneeList.jsx";
+import ConsignerList from "../pages/Consigners/ConsignerList.jsx";
+import IncomingList from "../pages/Incoming/IncomingList.jsx";
+import BranchList from "../pages/Branchs/BranchList.jsx";
+
 
 function ProtectedRoute() {
   const profile = localStorage.getItem("profile");
-
   return profile ? <Outlet /> : <Navigate to="/" replace />;
 }
 
@@ -67,7 +79,6 @@ const router = createBrowserRouter([
         path :"/admin",
         element: <Dashboard />,
       },
-
       {
         path: "admin",
         element: <Dashboard />,
@@ -102,10 +113,22 @@ const router = createBrowserRouter([
         path: "/admin/stock",
         element: <StockList />,
       },
-
+      
       {
         path: "/admin/customers",
         element: <CustomersList />,
+      },
+      {
+        path: "/admin/consigners",
+        element: <ConsignersList />,
+      },
+      {
+        path: "/admin/consignees",
+        element: <ConsigneesList />,
+      },
+      {
+        path: "/admin/branches",
+        element: <BranchList />,
       },
       {
         path: "/admin/users",
@@ -126,7 +149,8 @@ const router = createBrowserRouter([
         path: "/admin/invoices",
         element: <InvoicesList />,
       },
-      { path: "admin/invoices/:id", element: <InvoiceView /> },
+      { path: "admin/invoice/:id", element: <InvoiceView /> },
+      { path: "admin/purchase/:id", element: <PurchaseView />},
       {
         path: "/admin/purchases",
         element: <PurchaseList />,
@@ -175,7 +199,23 @@ const router = createBrowserRouter([
         path: "/admin/ledgers/cash",
         element: <CashBankLedgerView type="cash" />,
       },
-
+      {
+        path: "/admin/ConsignmentForm",
+        element: <ConsignmentForm/>,
+      },
+      {
+        path: "/admin/BookingForm",
+        element: <BookingForm/>,
+      },
+      // { path: "admin/booking/:id", element: <ConsignmentView/> },
+      {
+        path: "/admin/bookings",
+        element: <BookingList />,
+      },
+      {
+        path: "/admin/incoming",
+        element: <IncomingList/>,
+      },
       {
         path: "/admin/ledgers/bank",
         element: <CashBankLedgerView type="bank" />,
@@ -231,6 +271,7 @@ const router = createBrowserRouter([
 },
 { path: "/admin/edit-profile", element: <EditProfileForm /> },
 { path: "/admin/profile", element: <Profile /> },
+{ path: "/admin/profilepage", element: <ProfilePage /> },
 {
   path: "/admin/settings",
   element: <Settings />,
@@ -239,7 +280,7 @@ const router = createBrowserRouter([
   path: "/admin/settings/import",
   element: <ImportData />,
 },
-
+{path:"/admin/shipments", element: <ShippingList/>},
 { path: "/admin/notifications", element: <NotificationsList /> },
       {
         path: "*",

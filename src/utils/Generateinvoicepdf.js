@@ -1,5 +1,6 @@
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
+import {postData } from "../api/apiAxios";
 
 /**
  * Builds a PDF for one invoice and returns the jsPDF instance — caller
@@ -81,4 +82,26 @@ export function buildInvoicePdf(invoice) {
 export function downloadInvoicePdf(invoice) {
   const doc = buildInvoicePdf(invoice);
   doc.save(`Invoice-${invoice.invoice_number}.pdf`);
+}
+export async function getInvoicePdfBlob(invoice) {
+  const doc = buildInvoicePdf(invoice);
+  return doc.output("blob");
+}
+export async function uploadInvoicePdf(invoice) {
+  const pdfBlob = await getInvoicePdfBlob(invoice);
+
+  const formData = new FormData();
+
+  formData.append(
+    "pdf",
+    pdfBlob,
+    `Invoice-${invoice.invoice_number}.pdf`
+  );
+
+  const response = await postData(
+    `invoices/${invoice.id}/pdf`,
+    formData
+  );
+
+  return response.url;
 }

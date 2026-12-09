@@ -5,27 +5,50 @@ export default function InvoicesList() {
 
   const columns = [
     { key: "id", label: "ID" },
-    { key: "invoice_number", label: "Invoice Number" },
+   {
+  key: "invoice_number",
+  label: "Invoice Number",
+  render: (item) => (
+    <a
+      href={`/admin/invoice/${item.id}`}
+      className="customers"
+    >
+      {item.invoice_number}
+    </a>
+  ),
+},
+ {
+      key: "date",
+      label: "Date",
+    },
     {
-      key: "customer.name",
+      key: "customer",
       label: "Customer",
-      render: (item) => item.customer?.name || "N/A",
+      render: (item) => item.customer?.name || "—",
     },
     {
-      key: "customer.gstin",
-      label: "Customer GSTIN",
-      render: (item) => item.customer?.gstin || "N/A",
+      key: "total_amount",
+      label: "Subtotal",
+      render: (item) => `₹${item.total_amount}`,
     },
-    
-//     {
-//   key: "gst_summary",
-//   label: "GST Summary",
-//   render: (item) =>
-//     item.gst_summary?.length
-//       ? item.gst_summary.join(", ")
-//       : "—",
-// },
-    { key: "action", label: "Action" },
+    {
+      key: "gst_amount",
+      label: "GST",
+      render: (item) => `₹${item.gst_amount}`,
+    },
+    {
+      key: "grand_total",
+      label: "Total",
+      render: (item) => `₹${item.grand_total}`,
+    },
+    {
+      key: "status",
+      label: "Status",
+    },
+    {
+      key: "action",
+      label: "Action",
+    },
   ];
 
   return (

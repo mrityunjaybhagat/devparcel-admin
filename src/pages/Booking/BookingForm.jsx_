@@ -1,0 +1,712 @@
+import React, { useEffect, useMemo, useState } from "react";
+import "./ConsignmentForm.css";
+import SearchableSelect from "../../components/SearchableSelect";
+import { getData } from "../../api/apiAxios";
+import { generateBiltyPDF } from "./generateBiltyPDF";
+
+
+
+const toNumber = (value) => Number(value) || 0;
+
+const REQUIRED_FIELDS = [
+  "consignor_name",
+  "consignee_name",
+  "date",
+  "from_city",
+  "to_city",
+  "articles",
+  "actual_weight",
+  "rate",
+];
+
+function FormField({
+  label,
+  name,
+  value,
+  onChange,
+  type = "text",
+  required = false,
+  error,
+  ...props
+}) 
+
+{
+  return (
+    <label className="bilty-field">
+      <span>
+        {label} {required && <b className="required">*</b>}
+      </span>
+
+      <input
+        type={type}
+        name={name}
+        value={value ?? ""}
+        onChange={onChange}
+        required={required}
+        aria-invalid={Boolean(error)}
+        {...props}
+      />
+
+      {error && <div className="field-error">{error}</div>}
+    </label>
+  );
+}
+
+function Section({ title, children, className = "" }) {
+  return (
+    <section className={`bilty-section ${className}`}>
+      <h3>{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+
+export default function BookingForm({
+  formData,
+  setFormData,
+  onSubmit,
+  onClose,
+}) {
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [formError, setFormError] = useState("");
+  const [saving, setSaving] = useState(false);
+const [consignors, setConsignors] = useState([]);
+const [consignees, setConsignees] = useState([]);
+  const form = formData || {};
+
+  const setField = (field, value) => {
+  setFormData((prev) => ({
+    ...prev,
+    [field]: value,
+  }));
+
+  setFieldErrors((prev) => ({
+    ...prev,
+    [field]: null,
+  }));
+};
+  useEffect(() => {
+  const loadParties = async () => {
+    try {
+      const [consignorRes, consigneeRes] = await Promise.all([
+        getData("consigners?offset=0&limit=100"),
+        getData("consignees?offset=0&limit=100"),
+      ]);
+
+      setConsignors(consignorRes.data || []);
+      setConsignees(consigneeRes.data || []);
+    } catch (error) {
+      console.error("Failed to load consignors/consignees:", error);
+      setFormError("Couldn't load consignors/consignees.");
+    }
+  };
+
+  loadParties();
+}, []);
+
+  const handleChange = (e) => {
+    const { name, value, type, checked } = e.target;
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: type === "checkbox" ? checked : value,
+    }));
+
+    setFieldErrors((prev) => ({
+      ...prev,
+      [name]: null,
+    }));
+
+    setFormError("");
+  };
+
+  // Freight calculation
+  const freight = useMemo(
+    () => toNumber(form.rate) * toNumber(form.actual_weight),
+    [form.rate, form.actual_weight]
+  );
+
+  // Grand total calculation
+  const grandTotal = useMemo(
+    () =>
+      freight +
+      toNumber(form.bilti_charge) +
+      toNumber(form.insurance) +
+      toNumber(form.pickup_charge) +
+      toNumber(form.gst),
+    [
+      freight,
+      form.bilti_charge,
+      form.insurance,
+      form.pickup_charge,
+      form.gst,
+    ]
+  );
+
+  const money = (amount) => `₹ ${toNumber(amount).toFixed(2)}`;
+
+  const validate = () => {
+    const errors = {};
+
+    REQUIRED_FIELDS.forEach((field) => {
+      if (
+        form[field] === undefined ||
+        form[field] === null ||
+        String(form[field]).trim() === ""
+      ) {
+        errors[field] = "This field is required.";
+      }
+    });
+
+    if (form.articles && toNumber(form.articles) <= 0) {
+      errors.articles = "Enter at least one article.";
+    }
+
+    if (
+      form.actual_weight !== "" &&
+      toNumber(form.actual_weight) < 0
+    ) {
+      errors.actual_weight = "Weight cannot be negative.";
+    }
+
+    if (form.rate !== "" && toNumber(form.rate) < 0) {
+      errors.rate = "Rate cannot be negative.";
+    }
+
+    return errors;
+  };
+//Print 
+const handlePrint = () => {
+  alert("DOWNLOAD BUTTON CLICKED");
+  const errors = validate();
+
+  if (Object.keys(errors).length > 0) {
+    setFieldErrors(errors);
+    setFormError("Please fill required fields before downloading.");
+    return;
+  }
+
+  try {
+    setFieldErrors({});
+    setFormError("");
+
+    generateBiltyPDF({
+      ...form,
+      freight,
+      grand_total: grandTotal,
+      bilti_charge: toNumber(form.bilti_charge ?? 100),
+      insurance: toNumber(form.insurance),
+      pickup_charge: toNumber(form.pickup_charge),
+      gst: toNumber(form.gst),
+    });
+  } catch (error) {
+    console.error("PDF generation failed:", error);
+    setFormError("Unable to generate PDF. Please try again.");
+  }
+};
+//Print part ends 
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const errors = validate();
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      return;
+    }
+    setFieldErrors({});
+    setFormError("");
+    setSaving(true);
+
+    const payload = {
+      ...form,
+
+      articles: toNumber(form.articles),
+      actual_weight: toNumber(form.actual_weight),
+      rate: toNumber(form.rate),
+      value: toNumber(form.value),
+      chargeable_weight: toNumber(form.chargeable_weight),
+
+      freight,
+      bilti_charge: toNumber(form.bilti_charge),
+      insurance: toNumber(form.insurance),
+      pickup_charge: toNumber(form.pickup_charge),
+      gst: toNumber(form.gst),
+
+      grand_total: grandTotal,
+      owner_risk: Boolean(form.owner_risk),
+    };
+    console.log("Booking Form Payload:", payload);
+    try {
+      await onSubmit(payload);
+    } catch (error) {
+      const errors = error.response?.data?.errors;
+
+      const message = errors
+        ? Object.values(errors).flat().join(", ")
+        : error.response?.data?.message ||
+          error.message ||
+          "Unable to save booking. Please try again.";
+
+      setFormError(message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="bilty-page">
+      <form className="bilty-paper" onSubmit={handleSubmit}>
+        {formError && (
+          <div className="error-banner" role="alert">
+            {formError}
+          </div>
+        )}
+
+        {/* HEADER */}
+        {/* <header className="bilty-header">
+          <div className="bilty-company">
+            <span className="bilty-gstin">
+              GSTIN: 19BPRPS9815L1ZP
+            </span>
+
+            <h1>DEV PARCEL SERVICE</h1>
+
+            <p>
+              H.O.: 9 Sovaram Basak Street, Burra Bazar,
+              Kolkata - 700007
+            </p>
+
+            <p>Phone: 8299367249, 9279353697</p>
+          </div>
+
+          <div className="bilty-number">
+            <span>BOOKING NO.</span>
+            <strong>{form.consignment_no || "NEW"}</strong>
+          </div>
+        </header> */}
+
+        {/* CONSIGNOR AND CONSIGNEE */}
+        <div className="bilty-top-grid">
+        <Section title="CONSIGNOR">
+{/* <SearchableSelect
+  options={consignors.map((c) => ({
+    value: c.id,
+    label: c.name,
+  }))}
+  value={formData.consignor_id || ""}
+  onChange={(val) => {
+    setField("consignor_id", val);
+  }}
+  placeholder="Search consignors…"
+/> */}
+<SearchableSelect
+  options={consignors.map((c) => ({
+    value: c.id,
+    label: c.name,
+  }))}
+  value={form.consignor_id || ""}
+  onChange={(val) => {
+    const selected = consignors.find(
+      (c) => String(c.id) === String(val)
+    );
+
+    setFormData((prev) => ({
+      ...prev,
+      consignor_id: val,
+      consignor_name: selected?.name || "",
+      consignor_address: selected?.address || "",
+      consignor_gstin: selected?.gstin || "",
+      consignor_phone: selected?.phone || "",
+    }));
+
+    setFieldErrors((prev) => ({
+      ...prev,
+      consignor_name: null,
+    }));
+  }}
+  placeholder="Search consignors…"
+/>            
+{/* <FormField
+              label="Name"
+              name="consignor_name"
+              value={form.consignor_name}
+              onChange={handleChange}
+              required
+              error={fieldErrors.consignor_name}
+            /> */}
+
+            {/* <FormField
+              label="Address"
+              name="consignor_address"
+              value={form.consignor_address}
+              onChange={handleChange}
+            />
+
+            <FormField
+              label="GSTIN"
+              name="consignor_gstin"
+              value={form.consignor_gstin}
+              onChange={handleChange}
+            />
+
+            <FormField
+              label="Mobile"
+              name="consignor_phone"
+              value={form.consignor_phone}
+              onChange={handleChange}
+            /> */}
+          </Section>
+
+          <Section title="CONSIGNEE">
+  {/* <SearchableSelect
+  options={consignees.map((c) => ({
+    value: c.id,
+    label: c.name,
+  }))}
+  value={formData.consignee_id || ""}
+  onChange={(val) => {
+    setField("consignee_id", val);
+  }}
+  placeholder="Search consignees…"
+/> */}
+<SearchableSelect
+  options={consignees.map((c) => ({
+    value: c.id,
+    label: c.name,
+  }))}
+  value={form.consignee_id || ""}
+  onChange={(val) => {
+    const selected = consignees.find(
+      (c) => String(c.id) === String(val)
+    );
+
+    setFormData((prev) => ({
+      ...prev,
+      consignee_id: val,
+      consignee_name: selected?.name || "",
+      consignee_address: selected?.address || "",
+      consignee_gstin: selected?.gstin || "",
+      consignee_phone: selected?.phone || "",
+    }));
+
+    setFieldErrors((prev) => ({
+      ...prev,
+      consignee_name: null,
+    }));
+  }}
+  placeholder="Search consignees…"
+/>
+            {/* <FormField
+              label="Name"
+              name="consignee_name"
+              value={form.consignee_name}
+              onChange={handleChange}
+              required
+              error={fieldErrors.consignee_name}
+            /> */}
+
+            {/* <FormField
+              label="Address"
+              name="consignee_address"
+              value={form.consignee_address}
+              onChange={handleChange}
+            />
+
+            <FormField
+              label="GSTIN"
+              name="consignee_gstin"
+              value={form.consignee_gstin}
+              onChange={handleChange}
+            />
+
+            <FormField
+              label="Mobile"
+              name="consignee_phone"
+              value={form.consignee_phone}
+              onChange={handleChange}
+            /> */}
+          </Section>
+        </div>
+
+        {/* BOOKING INFORMATION */}
+        <Section title="BOOKING INFORMATION">
+          <div className="bilty-meta">
+            <FormField
+              label="Date"
+              name="date"
+              type="date"
+              value={form.date ? String(form.date).slice(0, 10) : ""}
+              onChange={handleChange}
+              required
+              error={fieldErrors.date}
+            />
+
+            <FormField
+              label="Consignment No. (LR/CN No.)"
+              name="consignment_no"
+              value={form.consignment_no}
+              onChange={handleChange}
+            />
+
+            <FormField
+              label="From"
+              name="from_city"
+              value={form.from_city}
+              onChange={handleChange}
+              required
+              error={fieldErrors.from_city}
+            />
+
+            <FormField
+              label="To"
+              name="to_city"
+              value={form.to_city}
+              onChange={handleChange}
+              required
+              error={fieldErrors.to_city}
+            />
+
+            <label className="bilty-field">
+              <span>Payment Type</span>
+              <select
+                name="payment_type"
+                value={form.payment_type || "TO PAY"}
+                onChange={handleChange}
+              >
+                <option value="TO PAY">TO PAY</option>
+                <option value="PAID">PAID</option>
+                <option value="TO BE BILLED">TO BE BILLED</option>
+              </select>
+            </label>
+
+            {/* <label className="bilty-checkbox">
+              <input
+                type="checkbox"
+                name="owner_risk"
+                checked={Boolean(form.owner_risk)}
+                onChange={handleChange}
+              />
+              At Owner's Risk
+            </label> */}
+          </div>
+        </Section>
+
+        {/* ARTICLE DETAILS */}
+        <Section title="ARTICLE DETAILS">
+          <div className="bilty-article-grid">
+            <FormField
+              label="Articles / Packages"
+              name="articles"
+              type="number"
+              min="1"
+              value={form.articles}
+              onChange={handleChange}
+              required
+              error={fieldErrors.articles}
+            />
+
+            <FormField
+              label="Description"
+              name="description"
+              value={form.description}
+              onChange={handleChange}
+              placeholder="e.g. Saree"
+            />
+
+            <FormField
+              label="Actual Weight (KG)"
+              name="actual_weight"
+              type="number"
+              min="0"
+              step="0.01"
+              value={form.actual_weight}
+              onChange={handleChange}
+              required
+              error={fieldErrors.actual_weight}
+            />
+
+            <FormField
+              label="Rate (₹ / KG)"
+              name="rate"
+              type="number"
+              min="0"
+              step="0.01"
+              value={form.rate}
+              onChange={handleChange}
+              required
+              error={fieldErrors.rate}
+            />
+
+            <FormField
+              label="Value (₹)"
+              name="value"
+              type="number"
+              min="0"
+              step="0.01"
+              value={form.value}
+              onChange={handleChange}
+            />
+
+            <FormField
+              label="Chargeable Weight (KG)"
+              name="chargeable_weight"
+              type="number"
+              min="0"
+              step="0.01"
+              value={form.chargeable_weight}
+              onChange={handleChange}
+            />
+          </div>
+        </Section>
+
+        {/* CHARGES */}
+        <div className="bilty-bottom-grid">
+          <Section title="CHARGES (₹)">
+            <div className="bilty-charge-row">
+              <span>Freight (Rate × Weight)</span>
+              <strong>{money(freight)}</strong>
+            </div>
+
+            <FormField
+              label="Bilti Charge"
+              name="bilti_charge"
+              type="number"
+              min="0"
+              step="10"
+              value={form.bilti_charge ?? 100}
+              onChange={handleChange}
+            />
+
+            <FormField
+              label="Insurance Amount (Optional)"
+              name="insurance"
+              type="number"
+              min="0"
+              step="10"
+              value={form.insurance ?? 0}
+              onChange={handleChange}
+              placeholder="0.00"
+            />
+
+            <FormField
+              label="Pick Amount (Optional)"
+              name="pickup_charge"
+              type="number"
+              min="0"
+              step="10"
+              value={form.pickup_charge ?? 0}
+              onChange={handleChange}
+              placeholder="0.00"
+            />
+
+            <FormField
+              label="GST Amount (Optional)"
+              name="gst"
+              type="number"
+              min="0"
+              step="0.01"
+              value={form.gst ?? 0}
+              onChange={handleChange}
+              placeholder="0.00"
+            />
+          </Section>
+
+          {/* CHARGE SUMMARY */}
+          <div className="bilty-total">
+            <h3>CHARGE SUMMARY</h3>
+
+            <div className="total-row">
+              <span>Freight</span>
+              <strong>{money(freight)}</strong>
+            </div>
+
+            <div className="total-row">
+              <span>Bilti Charge</span>
+              <strong>{money(form.bilti_charge)}</strong>
+            </div>
+
+            <div className="total-row">
+              <span>Insurance</span>
+              <strong>{money(form.insurance)}</strong>
+            </div>
+
+            <div className="total-row">
+              <span>Pick Amount</span>
+              <strong>{money(form.pickup_charge)}</strong>
+            </div>
+
+            <label className="total-row">
+              <span>GST</span>
+              <strong>{money(form.gst)}</strong>
+            </label>
+
+            <label className="grand-total">
+              <span>GRAND TOTAL</span>
+              <strong>{money(grandTotal)}</strong>
+            </label>
+
+            <label className="bilty-field">
+              <span>GST Payable By</span>
+              <select
+                name="gst_payable_by"
+                value={form.gst_payable_by || "Consignee"}
+                onChange={handleChange}
+              >
+                <option value="Consignee">Consignee</option>
+                <option value="Consignor">Consignor</option>
+                <option value="Transporter">Transporter</option>
+              </select>
+            </label>
+
+            <FormField
+              label="Entered By"
+              name="entered_by"
+              value={form.entered_by}
+              onChange={handleChange}
+            />
+          </div>
+        </div>
+
+        {/* FOOTER */}
+        <footer className="bilty-footer">
+          <p>
+            SUBJECT TO VARANASI JURISDICTION.
+            OTHER CONDITIONS OVERLEAF.
+          </p>
+          <strong>DEV PARCEL SERVICE</strong>
+        </footer>
+
+        {/* ACTIONS - SAME TWO BUTTONS AS INVOICE FORM */}
+        <div className="bilty-actions">
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={onClose}
+            disabled={saving}
+          >
+            Cancel
+          </button>
+<button
+    type="button"
+    className="btn-print"
+    onClick={handlePrint}
+    disabled={saving}
+  >
+    Download / Print Booking
+  </button>
+          <button
+            type="submit"
+            className="btn-submit"
+            disabled={saving}
+          >
+            {saving
+              ? "Saving..."
+              : form.id
+              ? "Save Changes"
+              : "Create Booking"}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}

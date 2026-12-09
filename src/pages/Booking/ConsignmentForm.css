@@ -1,0 +1,248 @@
+.drawer-body{
+  background: #f1f2f5;
+}
+.bilty-page {
+  /* padding: 24px; */
+  background: #f1f2f5;
+  min-height: 100vh;
+}
+
+.bilty-paper {
+  max-width: 1100px;
+  margin: auto;
+  padding: 28px;
+  background: #fff;
+  border: 1px solid #ddd;
+  color: #222;
+  font-family: Arial, sans-serif;
+}
+
+.bilty-header {
+  display: grid;
+  grid-template-columns: 1fr 180px;
+  border: 2px solid #bd4141;
+  color: #bd4141;
+  margin-bottom: 20px;
+}
+
+.bilty-header > div:first-child {
+  padding: 15px;
+}
+
+.bilty-header h1 {
+  font-size: 27px;
+  margin: 10px 0;
+  font-weight: 800;
+}
+
+.bilty-header p {
+  color: #333;
+  font-size: 12px;
+  margin: 4px 0;
+}
+
+.bilty-gstin {
+  color: #333;
+  font-size: 12px;
+}
+
+.bilty-number {
+  border-left: 2px solid #bd4141;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 10px;
+}
+
+.bilty-number strong {
+  font-size: 25px;
+}
+
+.bilty-top-grid,
+.bilty-bottom-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.bilty-section {
+  border: 1px solid #ccc;
+  padding: 12px;
+  min-width: 0;
+}
+
+.bilty-section h3 {
+  color: #a83b3b;
+  border-bottom: 1px solid #ccc;
+  padding-bottom: 9px;
+  font-size: 14px;
+  margin: 0 0 12px;
+}
+
+.bilty-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 11px;
+  min-width: 0;
+}
+
+.bilty-field span {
+  font-size: 12px;
+  font-weight: 600;
+  color: #555;
+}
+
+.bilty-field input,
+.bilty-field select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid #d5d5d5;
+  padding: 9px;
+  border-radius: 3px;
+  font-size: 13px;
+  background: #fff;
+}
+
+.bilty-meta {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  border: 1px solid #ccc;
+  padding: 12px;
+  margin-bottom: 20px;
+}
+
+.bilty-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.bilty-article-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.bilty-total {
+  border: 1px solid #ccc;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.bilty-total > span {
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.bilty-total > strong {
+  font-size: 28px;
+  color: #a83b3b;
+  margin: 12px 0 25px;
+}
+
+.bilty-footer {
+  border-top: 2px solid #bd4141;
+  border-bottom: 2px solid #bd4141;
+  padding: 12px 0;
+  margin-top: 20px;
+  font-size: 11px;
+}
+
+.bilty-footer p:last-child {
+  color: #bd4141;
+  font-weight: bold;
+}
+
+.bilty-message {
+  margin-top: 15px;
+  padding: 12px;
+  background: #f4f4f4;
+  border: 1px solid #ddd;
+  font-size: 13px;
+}
+
+.bilty-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.bilty-actions button {
+  padding: 11px 22px;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+  background: #a83b3b;
+  color: white;
+  font-weight: 600;
+}
+
+.bilty-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 700px) {
+  .bilty-page {
+    padding: 8px;
+  }
+
+  .bilty-paper {
+    padding: 12px;
+  }
+
+  .bilty-header {
+    grid-template-columns: 1fr 100px;
+  }
+
+  .bilty-header h1 {
+    font-size: 17px;
+  }
+
+  .bilty-top-grid,
+  .bilty-bottom-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bilty-meta,
+  .bilty-article-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .bilty-actions {
+    flex-direction: column;
+  }
+}
+
+@media print {
+  .bilty-page {
+    padding: 0;
+    background: white;
+  }
+
+  .bilty-paper {
+    border: none;
+    max-width: none;
+  }
+
+  .bilty-actions,
+  .bilty-message {
+    display: none;
+  }
+
+  .bilty-field input,
+  .bilty-field select {
+    border: none;
+    border-bottom: 1px solid #aaa;
+  }
+}

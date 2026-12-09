@@ -12,6 +12,11 @@ import ChangePasswordForm from "../../pages/Users/ChangePasswordForm.jsx";
 // `user` should be whatever App.jsx already stores from the login
 // response (it currently keeps { email } at minimum).
 export default function ProfileMenu({ user, onLogout }) {
+// const handleLogout = () => {
+//   localStorage.removeItem("profile");
+//   window.location.href = "/";
+// };
+
   const [open, setOpen] = useState(false);
   const [changePasswordOpen, setChangePasswordOpen] = useState(false);
   const ref = useRef(null);
@@ -25,10 +30,23 @@ export default function ProfileMenu({ user, onLogout }) {
 
   const initial = (user?.name || user?.email || "?").charAt(0).toUpperCase();
 
+  // const handleLogout = async () => {
+  //   try { await logout(); } catch { /* proceed to clear local state regardless */ }
+  //   onLogout?.();
+  // };
+
   const handleLogout = async () => {
-    try { await logout(); } catch { /* proceed to clear local state regardless */ }
-    onLogout?.();
-  };
+  try {
+    await logout();
+  } catch (err) {
+    console.error("Logout error:", err);
+  } finally {
+    localStorage.removeItem("token");
+    localStorage.removeItem("profile");
+
+    window.location.replace("/");
+  }
+};
 
   return (
     <div className="profile-menu" ref={ref}>

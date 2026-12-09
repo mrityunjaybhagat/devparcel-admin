@@ -2,11 +2,7 @@ import React, { useState, useEffect, useCallback } from "react";
 
 import { getFormComponent } from "../../components/formMap";
 
-
-
 import { Search, X, List, LayoutGrid } from "lucide-react";
-
-
 
 import FilterForm from "../forms/FilterFrom";
 
@@ -19,6 +15,7 @@ import { getData } from "../../api/apiAxios";
 import FormDrawer from "../common/FormDrawer";
 
 import CrudDrawer from "./CrudDrawer";
+import ExportButton from "../modals/ExportModal";
 
 
 
@@ -437,8 +434,9 @@ function PaginatedTable({ module, columns, title }) {
 
 
 {/* <CrudModal module={module} action="add" /> */}
-
-<CrudDrawer module={module} action="add" />
+<ExportButton module={module} />
+Import
+<CrudDrawer module={module} action="add"  onSuccess={loadData}/>
 
         </div>
 
@@ -695,7 +693,7 @@ function PaginatedTable({ module, columns, title }) {
                             id={row.id}
 
                             action="view"
-
+                            onSuccess={loadData}
                           />
 
                           {/* <CrudModal
